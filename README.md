@@ -14,6 +14,10 @@ Trace where a Solana token developer's funds come from and where they go, then d
 
 > Read-only research tool. It only reads public blockchain data. It never signs or sends a transaction and never asks for a private key or seed phrase. **Not financial advice.**
 
+## Built with Grok
+
+The author does not code. This tool was specified in plain language and built, reviewed and tested by Grok-based assistants, with tests, CI and privacy scans as gates (see [docs/BUILT_WITH_GROK.md](docs/BUILT_WITH_GROK.md)). At runtime, an **optional** `--grok-explain` flag (off by default) asks Grok to explain a finished map in plain language; see [Optional: Grok explanation](#optional-grok-explanation). A one-page walkthrough is in [docs/GUIDE_EN.md](docs/GUIDE_EN.md).
+
 ## Why / What it does
 
 Meme-coin rugs are rarely one wallet. A developer is often funded, splits SOL across fresh wallets, launches, then moves funds through a few hops to an exchange. On a block explorer that history is hundreds of rows. This tool follows the money and puts the links on one map.
@@ -67,6 +71,7 @@ Useful commands (or pass the same flags to `run.bat` / `run.sh`):
 | `python trace.py --wallet <addr>` | Trace only this developer |
 | `python trace.py --holders <mint> --hours 72` | Holder scan for one token |
 | `python trace.py --offline` | Redraw from the local cache, no network |
+| `python trace.py --grok-explain` | Also save a plain-language Grok explanation next to each map (optional, off by default; needs `XAI_API_KEY`) |
 | `python trace.py --help` | Every option |
 
 The on-screen interface and the full guide ([`docs/HUONG_DAN_CHI_TIET.md`](docs/HUONG_DAN_CHI_TIET.md)) are in Vietnamese.
@@ -84,9 +89,22 @@ flowchart LR
 
 Results go to `output/` (git-ignored): `index.html`, `tong_hop.html`, `vi_chung.csv`, `alerts.csv`, per-developer map folders, and holder-scan reports.
 
-## Built with Grok
+## Optional: Grok explanation
 
-This project **does not call** the xAI or Grok API. It was designed and built with Grok-powered AI coding agents. The author is not a programmer: they wrote the specifications, ran the tool, and reported problems; the agents wrote, reviewed, and tested the code. The result is plain Python you can read and run locally.
+By default this project makes **no** call to the xAI or Grok API. If you add `--grok-explain`, then after a map is saved the tool asks Grok (xAI) to explain it in plain language:
+
+```bash
+python trace.py --grok-explain              # Vietnamese (default)
+python trace.py --grok-explain --grok-lang en
+```
+
+- **Setup.** Put `XAI_API_KEY=` in `.env` (see `.env.example`) or in the environment. `XAI_MODEL=` overrides the default model `grok-4.7`. The key is never printed or logged; error text is masked.
+- **What is sent.** One `POST` to `https://api.x.ai/v1/chat/completions` with a compact summary of **public on-chain data only**: wallet addresses, SOL amounts, hop depth, counts and flag colours of the largest wallets and transfers. The request is capped at about 12 KB, so large maps are truncated. Your label files, wallet labels and notes, flag reasons, local paths, run settings and keys are **not** sent. A one-line notice is printed before every call.
+- **What you get.** A Markdown file next to the map, for example `output/<developer>/<map>.grok-en.md`. It is a plain-language reading of the data, not proof of anything.
+- **If anything fails** (no key, network error, timeout, bad reply) the explanation is skipped and the map is unaffected.
+- The unit tests mock the HTTP call. This option has not been live-tested with a real xAI key, so try it on one small map first.
+
+The rest of the tool only reads public chain data through your RPC. It was designed and built with Grok-powered AI coding agents; the result is plain Python you can read and run locally.
 
 Third-party: `vendor/vis-network.min.js` is [vis-network](https://github.com/visjs/vis-network), dual-licensed under Apache-2.0 and MIT.
 
@@ -95,7 +113,7 @@ Third-party: `vendor/vis-network.min.js` is [vis-network](https://github.com/vis
 - **Research only, not financial advice.** Nothing this tool produces is a recommendation to buy or sell any token. "Shared funder", "split" and "exchange deposit" are behaviour patterns, not proof. Two developers can share a funder by coincidence (for example a popular bot or a bridge). Always check a flag on an explorer before you act on it.
 - Keys stay in `.env` (already git-ignored). `.env.example` has placeholders only. Never commit `.env` or a private wallet list (`dev_wallets.json` is git-ignored and filled in from an example on first run).
 - Sample maps, fixtures and example wallet files in this repository are de-identified or synthetic. They are not real user wallets or real coin names.
-- The tool only reads public chain data through your RPC (Helius, another RPC you set, or the public Solana endpoints). It does not sign transactions and does not ask for a private key.
+- The tool only reads public chain data through your RPC (Helius, another RPC you set, or the public Solana endpoints). It does not sign transactions and does not ask for a private key. The only other network call is the optional, off-by-default `--grok-explain` described above.
 - Exchange and service lists only cover wallets with a public source. Unknown deposit addresses look like ordinary wallets. Coverage also depends on your RPC plan: on a free tier, very busy wallets may be sampled, and the map is marked **CHƯA QUÉT HẾT** (not fully scanned) when a cap is hit. Only Solana is supported, and only SOL, WSOL, USDC and USDT transfers are followed.
 
 ## Tests and CI
@@ -105,7 +123,7 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-All RPC calls are mocked: tests run offline and do not need an API key. On this tree the suite reports **546 passed, 4 skipped**. The four skipped tests need Playwright for optional HTML-map checks; GitHub Actions does not install Playwright, so they skip in CI too.
+All RPC calls are mocked: tests run offline and do not need an API key. On this tree the suite reports **585 passed, 4 skipped**. The four skipped tests need Playwright for optional HTML-map checks; GitHub Actions does not install Playwright, so they skip in CI too.
 
 CI is [`.github/workflows/tests.yml`](.github/workflows/tests.yml): `ruff check --select E9,F .` and `pytest -q` on Python **3.10** and **3.12**.
 
