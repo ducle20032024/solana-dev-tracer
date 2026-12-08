@@ -1,0 +1,25 @@
+{
+  "_ghi_chu": "Danh sách ví nóng (hot wallet) sàn CEX trên Solana. Chỉ đưa vào địa chỉ có nguồn công khai kiểm chứng được (Whale Alert, Arkham, trang chính thức của sàn, nhãn Solscan/Orb). Khi truy vết gặp ví trong danh sách này: gắn nhãn tên sàn, vẽ cạnh, KHÔNG đi tiếp. Muốn thêm ví sàn của riêng bạn -> sửa data/custom_labels.json (đừng sửa file này để khỏi bị ghi đè khi cập nhật).",
+  "_cap_nhat": "2026-10-08",
+  "wallets": {
+    "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM": {"exchange": "Binance", "label": "Binance Hot Wallet", "confidence": "high", "source": "Vybe Network labeled-wallets docs (Binance Hot Wallet 1); nhãn Binance phổ biến trên Solscan"},
+    "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9": {"exchange": "Binance", "label": "Binance 2", "confidence": "high", "source": "Whale Alert tx 5n8cRcdeu8vVXEfjdet2qt2wsnGJMEyqcGfsAVK9r1yXhDLgJzbwfncH52kCLYSr5CSjJdDsqCkhC3zmLoYS1Lqz (#Binance)"},
+    "2ojv9BAiHUrvsm9gxDe7fJSzbNZSJcxZvf8dqmWGHG8S": {"exchange": "Binance", "label": "Binance Hot Wallet 1", "confidence": "high", "source": "Orb (Helius explorer) nhãn 'Binance Hot Wallet 1'; SolanaFM 'Binance Exchange'"},
+    "H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS": {"exchange": "Coinbase", "label": "Coinbase Hot Wallet", "confidence": "high", "source": "Whale Alert tx 4eTgF2XRxapTkc7w1FbskCWGcB6UQLEfHtwpeABs69aj6Dw39yfNMMfRpkJ7TYbYET7at8CJR1oLUSsNAwqja7TQ (#Coinbase)"},
+    "GJRs4FwHtemZ5ZE9x3FNvJ8TMwitKTh21yxdRPqn7npE": {"exchange": "Coinbase", "label": "Coinbase Hot Wallet 2", "confidence": "high", "source": "Whale Alert tx pgZG7m4VcspuhkVdaGphFWzaipTwiyy2YEAWn3UYrDak6cLpCecUVMgZPn1mXNdbXkYBHKWYAKRZjz4E7H4qrU1C (#Coinbase)"},
+    "2AQdpHJ2JpcEgPiATUXjQxA8QmafFegfQwSLWSprPicm": {"exchange": "Coinbase", "label": "Coinbase (Commerce)", "confidence": "medium", "source": "Vybe Network docs 'Coinbase Commerce'; Whale Alert các tx SOL lớn"},
+    "FWznbcNXWQuHTawe9RxvQ2LdCENssh12dsznf4RiouN5": {"exchange": "Kraken", "label": "Kraken Hot Wallet", "confidence": "high", "source": "Whale Alert tx 2g5BioUGnaufVSffHkifJKiSe7bxbXNn12gPpXj4bnvTq73NPYUsg9Ua5MmctJhgYwfoLVcYMC2MqkzGFCtgZbQZ (#Kraken)"},
+    "AC5RDfQFmDS1deWZos921JfqscXdByf8BKHs5ACWjtW2": {"exchange": "Bybit", "label": "Bybit Hot Wallet", "confidence": "high", "source": "Bybit Help Center: 'Bybit Wallet Addresses Ownership Explained' (danh sách chính thức); nhãn Solscan 'Bybit Hot Wallet'"},
+    "42brAgAVNzMBP7aaktPvAmBSPEkehnFQejiZc53EpJFd": {"exchange": "Bybit", "label": "Bybit Wallet 2", "confidence": "high", "source": "Bybit Help Center: 'Bybit Wallet Addresses Ownership Explained' (danh sách chính thức)"},
+    "5VCwKtCXgCJ6kit5FybXjvriW3xELsFDhYrPSqtJNmcD": {"exchange": "OKX", "label": "OKX Hot Wallet", "confidence": "medium", "source": "solwatch (docs.rs) danh sách CEX; MetaSleuth blog (SHAR) ghi nhận là OKX"},
+    "9un5wqE3q4oCjyrDkwsdD48KteCJitQX5978Vh7KKxHo": {"exchange": "OKX", "label": "OKX 2", "confidence": "medium", "source": "solwatch (docs.rs) danh sách CEX 'OKX 2'"},
+    "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6": {"exchange": "KuCoin", "label": "KuCoin Hot Wallet", "confidence": "medium", "source": "solwatch (docs.rs) danh sách CEX 'Kucoin'"},
+    "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ": {"exchange": "MEXC", "label": "MEXC Hot Wallet", "confidence": "high", "source": "CoinCarp: MEXC Wallet Address (thông báo ví sàn MEXC, mạng SOL)"},
+    "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w": {"exchange": "Gate", "label": "Gate Hot Wallet", "confidence": "high", "source": "Arkham 'Gate: Hot Wallet (u6PJ8)'"},
+    "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5": {"exchange": "Gate/MEXC (?)", "label": "CEX Hot Wallet (Gate hoặc MEXC - nguồn mâu thuẫn)", "confidence": "low", "source": "solwatch ghi Gate.io; một danh sách khác ghi MEXC. Chắc chắn là ví sàn, tên sàn chưa chắc"},
+    "A77HErqtfN1hLLpvZ9pCtu66FEtM8BveoaKbbMoZ4RiR": {"exchange": "Bitget", "label": "Bitget Hot Wallet", "confidence": "medium", "source": "Nhãn Solscan 'Bitget'; xuất hiện trong nhiều danh sách ví sàn"},
+    "88xTWZMeKfiTgbfEmPLdsUCQcZinwUfk25EBQZ21XMAZ": {"exchange": "HTX", "label": "HTX Hot Wallet 1", "confidence": "medium", "source": "Orb (Helius explorer) nhãn 'HTX Hot Wallet 1' (HTX có xoay vòng ví, có thể cũ)"},
+    "Cw32Ny2xcYdpfJmvFd7h2pRhcbcjoJFq8KrrA8YLwZeh": {"exchange": "HTX", "label": "HTX Cold Wallet", "confidence": "medium", "source": "Orb (Helius explorer) nhãn 'HTX Cold Wallet'"}
+  },
+  "_chua_co": "Crypto.com, Robinhood, Upbit, Backpack...: chưa tìm được địa chỉ Solana có nguồn kiểm chứng đủ tin cậy -> chưa thêm. Bạn tự thêm vào data/custom_labels.json khi đã kiểm tra trên Solscan/Arkham."
+}

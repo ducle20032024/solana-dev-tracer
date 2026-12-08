@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bản đồ bong bóng ví dev – dev-tracer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0e1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --acc:#58a6ff; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family: Segoe UI, Roboto, Arial, sans-serif; font-size:14px; }
+  #net { position:absolute; left:290px; top:56px; right:380px; bottom:0; }
+  body.nolist #net { left:0; }
+  body.collapsed #net { left:0; right:0; }
+  body.collapsed #seedPanel, body.collapsed #infoPanel, body.collapsed #side { display:none; }
+  #infoPanel { position:absolute; left:0; top:56px; bottom:0; width:290px; background:var(--panel); border-right:1px solid var(--line); overflow-y:auto; padding:12px; z-index:4; display:none; }
+  body.mode-seed #infoPanel { display:block; }
+  body.mode-seed #seedPanel { display:none; }
+  .big { font-size:20px; font-weight:600; }
+  .ok { background:#0f2d1a; border:1px solid #2ea043; padding:8px; border-radius:6px; margin:8px 0; }
+  .notdone { background:#3d0f0f; border:1px solid #f85149; padding:8px; border-radius:6px; margin:8px 0; font-weight:600; }
+  .flagRow { display:flex; gap:6px; align-items:flex-start; padding:4px 0; border-bottom:1px dashed #21262d; font-size:12px; }
+  .flagDot { width:12px; height:12px; border-radius:3px; flex:none; margin-top:2px; }
+  .seedRow .det { color:var(--acc); font-size:11px; white-space:nowrap; }
+  #seedPanel { position:absolute; left:0; top:56px; bottom:0; width:290px; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; z-index:4; }
+  body.nolist #seedPanel { display:none; }
+  #seedPanel .hd { padding:10px 12px 6px; border-bottom:1px solid var(--line); }
+  #seedPanel .hd b { font-size:14px; }
+  #seedPanel input[type=text] { width:100%; margin-top:8px; background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:13px; }
+  #seedPanel .helper { margin-top:4px; font-size:11px; text-align:right; opacity:.75; }
+  #seedList { overflow-y:auto; flex:1; padding:4px 0; }
+  .seedRow { display:flex; align-items:center; gap:7px; padding:5px 12px; border-bottom:1px solid #21262d; font-size:12px; }
+  .seedRow:hover { background:#1c2330; }
+  .seedRow .nm { flex:1; min-width:0; cursor:pointer; }
+  .seedRow .nm div:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seedRow .sa { color:var(--muted); font-family:Consolas,monospace; font-size:11px; }
+  .seedRow .solo { color:var(--acc); cursor:pointer; font-size:11px; white-space:nowrap; }
+  .seedRow.off .nm { opacity:.45; }
+  #top { position:absolute; left:0; right:0; top:0; height:56px; display:flex; align-items:center; gap:10px; padding:0 14px; background:var(--panel); border-bottom:1px solid var(--line); z-index:5; }
+  #top h1 { font-size:16px; margin:0 8px 0 0; white-space:nowrap; }
+  #top input, #top select, #top button { background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 10px; font-size:13px; }
+  #search { width:320px; }
+  #top button { cursor:pointer; }
+  #top button:hover { border-color:var(--acc); }
+  #stats { color:var(--muted); font-size:12px; margin-left:auto; white-space:nowrap; }
+  #side { position:absolute; right:0; top:56px; bottom:0; width:380px; background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; padding:14px; }
+  #side h2 { font-size:15px; margin:4px 0 10px; }
+  .addr { font-family: Consolas, monospace; font-size:12px; word-break:break-all; background:#0d1117; padding:6px 8px; border-radius:6px; border:1px solid var(--line); }
+  .row { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed #21262d; gap:8px; }
+  .row span:first-child { color:var(--muted); }
+  .links a, a { color:var(--acc); text-decoration:none; }
+  .links a { display:inline-block; margin:6px 8px 0 0; padding:5px 9px; border:1px solid var(--line); border-radius:6px; }
+  .links a:hover { border-color:var(--acc); }
+  .tag { display:inline-block; padding:2px 7px; border-radius:10px; font-size:11px; margin-right:4px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+  td, th { padding:4px 3px; border-bottom:1px solid #21262d; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:normal; }
+  .legend div { display:flex; align-items:center; gap:8px; margin:4px 0; font-size:12px; }
+  .dot { width:14px; height:14px; border-radius:50%; display:inline-block; flex:none; }
+  .muted { color:var(--muted); font-size:12px; }
+  .warn { background:#3b2e00; border:1px solid #9e6a03; padding:8px; border-radius:6px; font-size:12px; margin:8px 0; }
+  .clk { cursor:pointer; color:var(--acc); }
+  details summary { cursor:pointer; color:var(--muted); margin-top:10px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>🫧 Bản đồ ví dev</h1>
+  <input id="search" list="addrlist" placeholder="Tìm địa chỉ / nhãn… (Enter)">
+  <datalist id="addrlist"></datalist>
+  <button id="btnCollapse" title="Thu gọn / mở rộng các bảng bên">☰ Thu gọn</button>
+  <button id="btnShared" title="Chỉ hiện ví dev + ví chung (nối với ≥2 ví dev)">Chỉ hiện ví chung</button>
+  <select id="seedFilter" title="Chỉ xem một ví dev"><option value="">Chỉ xem: tất cả ví dev</option></select>
+  <button id="btnFit" title="Thu phóng vừa màn hình">Vừa khung</button>
+  <button id="btnPhys" title="Bật/tắt mô phỏng vật lý">Tạm dừng chuyển động</button>
+  <label class="muted"><input type="checkbox" id="chkLabels" checked> Số SOL trên cạnh</label>
+  <label class="muted" title="Bật/tắt hiệu ứng nhấp nháy của ví có cảnh báo MẠNH"><input type="checkbox" id="chkBlink" checked> Nhấp nháy</label>
+  <label class="muted" title="Ẩn/hiện mọi ví sàn trên bản đồ (chỉ hiển thị – cờ, cảnh báo, CSV vẫn tính ví sàn)"><input type="checkbox" id="chkCex" checked> Ví sàn (CEX)</label>
+  <label class="muted" title="Ví chỉ nối tới ví dev QUA ví dịch vụ / sàn / hub (liên kết rất yếu) – ẩn mặc định, không theo dõi cảnh báo"><input type="checkbox" id="chkBehind"> Ví sau ví dịch vụ (<span id="nBehind">0</span>)</label>
+  <div id="stats"></div>
+</div>
+<div id="infoPanel"></div>
+<div id="seedPanel">
+  <div class="hd">
+    <b>Ví dev</b> <span class="muted" id="seedCount"></span>
+    <input type="text" id="seedSearch" placeholder="Lọc danh sách theo tên / địa chỉ…">
+    <div class="muted" style="margin-top:6px">Tick chọn những ví dev muốn xem. Bỏ tick = ẩn ví dev đó và toàn bộ ví truy vết từ nó (ví chung vẫn hiện nếu còn ví dev khác đang được chọn).</div>
+    <div class="helper"><span class="clk" id="lnkAll">chọn hết</span> · <span class="clk" id="lnkNone">bỏ chọn hết</span></div>
+  </div>
+  <div id="seedList"></div>
+</div>
+<div id="net"></div>
+<div id="side"></div>
+
+<script>__VIS_JS__</script>
+<script>
+const DATA = __DATA__;
+const COLORS = DATA.colors;
+const fmt = (x, d=3) => (x===null||x===undefined) ? "-" : Number(x).toLocaleString("vi-VN", {maximumFractionDigits:d});
+const short = a => a.slice(0,4) + "…" + a.slice(-4);
+const tstr = t => t ? new Date(t*1000).toLocaleString("vi-VN") : "-";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const solscanA = a => "https://solscan.io/account/" + a;
+const solscanTx = s => "https://solscan.io/tx/" + s;
+const gmgn = a => "https://gmgn.ai/sol/address/" + a;
+
+const nodes = new vis.DataSet(DATA.nodes.map(n => n.vis));
+const edges = new vis.DataSet(DATA.edges.map(e => e.vis));
+const INFO = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const EINFO = Object.fromEntries(DATA.edges.map(e => [e.id, e]));
+// ---- v19: thu chuỗi chuyển thẳng thành 1 thẻ "⛓ chuỗi N tầng" (ví trong chuỗi vẫn tìm được) ----
+const CHAINS = Object.fromEntries((DATA.chains || []).map(c => [c.id, c]));
+const CHAIN_OF = {}; (DATA.chains || []).forEach(c => c.members.forEach(m => CHAIN_OF[m] = c.id));
+const CHAIN_E = new Set(DATA.edges.filter(e => CHAIN_OF[e.from] || CHAIN_OF[e.to]).map(e => e.id));
+(DATA.chains || []).forEach(c => {
+  nodes.add({id:c.id, label:`${c.label}\n${fmt(c.total,2)} SOL`, shape:"box", color:{background:"#3b2f63", border:"#a371f7"},
+             font:{color:"#e6edf3"}, title:`${c.label} · bấm để xem danh sách ví`});
+  if (c.feeder) edges.add({id:c.id+":in", from:c.feeder, to:c.id, dashes:[8,4], color:{color:"#a371f7"}, label:`${fmt(c.total,2)} SOL`});
+  if (c.end) edges.add({id:c.id+":out", from:c.id, to:c.end, dashes:[8,4], color:{color:"#a371f7"}});
+});
+{ const _nu = nodes.update.bind(nodes), _eu = edges.update.bind(edges);
+  nodes.update = arr => _nu((Array.isArray(arr) ? arr : [arr]).map(x => CHAIN_OF[x.id] ? {...x, hidden:true} : x));
+  edges.update = arr => _eu((Array.isArray(arr) ? arr : [arr]).map(x => CHAIN_E.has(x.id) ? {...x, hidden:true} : x));
+  nodes.update(Object.keys(CHAIN_OF).map(id => ({id}))); edges.update([...CHAIN_E].map(id => ({id}))); }
+function showChain(cid){
+  const c = CHAINS[cid]; if (!c) return;
+  const span = (c.t0 && c.t1) ? `${tstr(c.t0)} → ${tstr(c.t1)}` : "-";
+  document.getElementById("side").innerHTML = `<h3>${esc(c.label)}</h3>
+    <div class="muted">Mỗi ví nhận rồi chuyển gần hết tiền sang đúng 1 ví kế. Đã bám tới ví cuối.</div>
+    <div>Bắt đầu: ${c.feeder ? `<span class="clk" onclick="focusNode('${c.feeder}')">${esc(seedLabel(c.feeder))}</span>` : "-"}</div>
+    <div>Ví cuối: ${c.end ? `<span class="clk" onclick="focusNode('${c.end}')">${esc(seedLabel(c.end))}</span> (quét đầy đủ)` : "-"}</div>
+    <div>Tổng: ${fmt(c.total,3)} SOL · thời gian: ${span}</div>
+    <h4>${c.n} ví trong chuỗi</h4>` + c.members.map((m,i) =>
+    `<div class="row"><span>${i+1}. <a href="${solscanA(m)}" target="_blank">${short(m)}</a></span><span>${c.sol_hops[i] == null ? "-" : fmt(c.sol_hops[i],3) + " SOL"}</span></div>`).join("");
+}
+window.showChain = showChain;
+
+const container = document.getElementById("net");
+const network = new vis.Network(container, {nodes, edges}, {
+  nodes: { shape:"dot", font:{color:"#e6edf3", size:13, strokeWidth:3, strokeColor:"#0e1117"} },
+  edges: { arrows:{to:{enabled:true, scaleFactor:0.6}}, smooth:{type:"continuous"},
+           font:{color:"#c9d1d9", size:10, strokeWidth:3, strokeColor:"#0e1117", align:"middle"},
+           color:{color:"#3d4a5c", highlight:"#58a6ff", hover:"#58a6ff"} },
+  physics: { solver:"forceAtlas2Based",
+             forceAtlas2Based:{gravitationalConstant:-70, centralGravity:0.008, springLength:120, springConstant:0.06, avoidOverlap:0.6},
+             stabilization:{iterations:400, updateInterval:50} },
+  interaction: { hover:true, tooltipDelay:120, navigationButtons:false, keyboard:true }
+});
+let physicsOn = true;
+network.once("stabilizationIterationsDone", () => { network.setOptions({physics:{enabled:false}}); physicsOn=false; document.getElementById("btnPhys").textContent="Bật chuyển động"; });
+
+document.getElementById("stats").textContent =
+  `${DATA.meta.n_nodes} ví · ${DATA.meta.n_edges} cạnh · ${DATA.meta.n_cex} ví sàn · ${DATA.meta.n_shared} ví chung · cập nhật ${DATA.meta.generated}`;
+
+const dl = document.getElementById("addrlist");
+DATA.nodes.forEach(n => { const o=document.createElement("option"); o.value=n.id; o.label=n.label||""; dl.appendChild(o); });
+const sf = document.getElementById("seedFilter");
+DATA.seeds.forEach(s => { const o=document.createElement("option"); o.value=s.address; o.textContent=s.label; sf.appendChild(o); });
+
+// ---- Bảng chọn ví dev: bật/tắt từng ví, lưu trạng thái vào localStorage ----
+const LS_KEY = "devtracer_hidden_seeds_v1";
+const SEED_IDS = DATA.meta.mode === "seed" ? [] : DATA.seeds.map(s => s.address);
+let hiddenSeeds = new Set();
+var sharedOnly;
+try { (JSON.parse(localStorage.getItem(LS_KEY) || "[]") || []).forEach(a => { if (SEED_IDS.includes(a)) hiddenSeeds.add(a); }); } catch (e) {}
+function saveHidden(){ try { localStorage.setItem(LS_KEY, JSON.stringify([...hiddenSeeds])); } catch (e) {} }
+
+// Hiển thị: ví hiện nếu có ít nhất 1 ví dev ĐANG HIỆN truy vết tới nó; cạnh hiện nếu thuộc ví dev đang hiện
+function computeVisibility(visible){
+  const vn = new Set(DATA.nodes.filter(n => n.seeds.some(s => visible.has(s))
+      && (!sharedOnly || n.type === "seed" || n.shared)).map(n => n.id));
+  const ve = new Set(DATA.edges.filter(e => e.seeds.some(s => visible.has(s)) && vn.has(e.from) && vn.has(e.to)).map(e => e.id));
+  return {vn, ve};
+}
+window.computeVisibility = computeVisibility;
+
+// ---- Ô "Ví sàn (CEX)": ẩn/hiện mọi ví sàn (chỉ hiển thị), nhớ trong localStorage ----
+const LS_CEX = "devtracer_show_cex_v1";
+let showCex = true;
+try { showCex = localStorage.getItem(LS_CEX) !== "0"; } catch (e) {}
+const CEX_IDS = new Set(DATA.nodes.filter(n => n.type === "cex").map(n => n.id));
+window.setShowCex = v => { showCex = !!v; try { localStorage.setItem(LS_CEX, showCex ? "1" : "0"); } catch (e) {}
+  document.getElementById("chkCex").checked = showCex; applyVisibility(false); };
+// v19.1b: ví "sau ví dịch vụ" – ẩn mặc định
+const LS_BEH = "devtracer_show_behind_v1";
+let showBehind = false;
+try { showBehind = localStorage.getItem(LS_BEH) === "1"; } catch (e) {}
+const BEHIND_IDS = new Set(DATA.nodes.filter(n => n.behind_service).map(n => n.id));
+window.setShowBehind = v => { showBehind = !!v; try { localStorage.setItem(LS_BEH, showBehind ? "1" : "0"); } catch (e) {}
+  document.getElementById("chkBehind").checked = showBehind; applyVisibility(false); };
+const isHid = id => (!showCex && CEX_IDS.has(id)) || (!showBehind && BEHIND_IDS.has(id));
+function applyVisibility(refit=true){
+  if ((DATA.meta.mode || "") === "seed") {
+    nodes.update(DATA.nodes.map(n => ({id:n.id, hidden: isHid(n.id)})));
+    edges.update(DATA.edges.map(e => ({id:e.id, hidden: isHid(e.from) || isHid(e.to)})));
+    const nv = DATA.nodes.filter(n => !isHid(n.id)).length;
+    document.getElementById("stats").textContent =
+      `${nv}/${DATA.nodes.length} ví đang hiện · ${DATA.meta.n_edges} cạnh · ${DATA.meta.n_cex} ví sàn${showCex ? "" : " (đang ẩn)"} · ${DATA.meta.n_shared} ví chung · cập nhật ${DATA.meta.generated}`;
+    renderInfo(); return;
+  }
+  const visible = new Set(SEED_IDS.filter(a => !hiddenSeeds.has(a)));
+  const {vn, ve} = computeVisibility(visible);
+  [...vn].forEach(a => { if (isHid(a)) vn.delete(a); });
+  [...ve].forEach(id => { const e = EINFO[id]; if (isHid(e.from) || isHid(e.to)) ve.delete(id); });
+  nodes.update(DATA.nodes.map(n => ({id:n.id, hidden: !vn.has(n.id)})));
+  edges.update(DATA.edges.map(e => ({id:e.id, hidden: !ve.has(e.id)})));
+  document.getElementById("seedCount").textContent = `(${visible.size}/${SEED_IDS.length} đang hiện)`;
+  document.getElementById("stats").textContent =
+    `${vn.size}/${DATA.meta.n_nodes} ví · ${ve.size}/${DATA.meta.n_edges} cạnh đang hiện · ${DATA.meta.n_cex} ví sàn${showCex ? "" : " (đang ẩn)"} · ${DATA.meta.n_shared} ví chung · cập nhật ${DATA.meta.generated}`;
+  document.querySelectorAll(".seedRow").forEach(r => {
+    const on = !hiddenSeeds.has(r.dataset.addr);
+    r.classList.toggle("off", !on);
+    r.querySelector("input").checked = on;
+  });
+  saveHidden();
+  if (refit && vn.size) {
+    const ids = [...vn];
+    if (physicsOn) network.stabilize(150);
+    setTimeout(() => network.fit({nodes: ids, animation:{duration:400}}), 50);
+  }
+}
+
+function buildSeedList(){
+  const box = document.getElementById("seedList");
+  box.innerHTML = DATA.seeds.map(s => `
+    <div class="seedRow" data-addr="${s.address}" data-q="${esc((s.label + " " + s.address).toLowerCase())}">
+      <input type="checkbox" ${hiddenSeeds.has(s.address) ? "" : "checked"}>
+      <span class="dot" style="background:${COLORS.seed}"></span>
+      <div class="nm" title="${esc(s.label)} – ${s.address}"><div>${esc(s.label)}</div><div class="sa">${short(s.address)}</div></div>
+      ${s.html ? `<a class="det" href="${encodeURI(s.html)}" target="_blank" title="Mở bản đồ chi tiết của ví dev này">chi tiết ↗</a>` : ""}
+      <span class="solo" title="Chỉ hiện ví này">chỉ ví này</span>
+    </div>`).join("");
+  box.querySelectorAll(".seedRow").forEach(r => {
+    const a = r.dataset.addr;
+    r.querySelector("input").onchange = ev => { ev.target.checked ? hiddenSeeds.delete(a) : hiddenSeeds.add(a); sf.value = ""; applyVisibility(); };
+    r.querySelector(".nm").onclick = () => { if (!hiddenSeeds.has(a)) focusNode(a); };
+    r.querySelector(".solo").onclick = () => soloSeed(a);
+  });
+}
+function soloSeed(a){
+  hiddenSeeds = new Set(SEED_IDS.filter(x => x !== a));
+  sf.value = a;
+  applyVisibility(false);
+  focusNode(a);
+  setTimeout(() => { const {vn} = computeVisibility(new Set([a])); network.fit({nodes:[...vn], animation:{duration:400}}); }, 80);
+}
+document.getElementById("seedSearch").addEventListener("input", ev => {
+  const q = ev.target.value.trim().toLowerCase();
+  document.querySelectorAll(".seedRow").forEach(r => { r.style.display = !q || r.dataset.q.includes(q) ? "" : "none"; });
+});
+// Link phụ nhỏ: chọn hết / bỏ chọn hết (chỉ áp dụng cho các ví đang khớp ô lọc)
+function rowsMatching(){ return [...document.querySelectorAll(".seedRow")].filter(r => r.style.display !== "none").map(r => r.dataset.addr); }
+document.getElementById("lnkAll").onclick = () => { rowsMatching().forEach(a => hiddenSeeds.delete(a)); sf.value = ""; applyVisibility(); };
+document.getElementById("lnkNone").onclick = () => { rowsMatching().forEach(a => hiddenSeeds.add(a)); sf.value = ""; applyVisibility(); };
+const MODE = DATA.meta.mode || "combined";
+document.body.classList.add("mode-" + MODE);
+document.getElementById("btnCollapse").onclick = ev => {
+  const c = document.body.classList.toggle("collapsed");
+  ev.target.textContent = c ? "☰ Mở rộng" : "☰ Thu gọn";
+  setTimeout(() => { network.redraw(); network.fit({animation:true}); }, 60);
+};
+// "Chỉ hiện ví chung" (bản tổng hợp): chỉ giữ ví dev + ví chung (★), ẩn ví sàn chỉ nối 1 ví dev
+sharedOnly = false;
+const btnShared = document.getElementById("btnShared");
+if (MODE !== "merge") btnShared.style.display = "none";
+btnShared.onclick = () => { sharedOnly = !sharedOnly; btnShared.textContent = sharedOnly ? "Hiện lại tất cả" : "Chỉ hiện ví chung"; applyVisibility(); };
+if (MODE === "seed") { sf.style.display = "none"; }
+
+function seedLabel(a){ return (INFO[a] && INFO[a].label) || short(a); }
+
+function alertsBlock(){
+  const al = DATA.alerts; if (al === undefined) return "";
+  const run = DATA.alerts_new_run;
+  const fresh = al.filter(x => x.run_id === run);
+  const rows = (fresh.length ? fresh : al).slice(0, 40);
+  const head = `<h2>🔔 Cảnh báo mới ${fresh.length ? `(${fresh.length} – lần kiểm tra gần nhất)` : ""}</h2>`;
+  if (!al.length) return head + `<div class="muted">Không có cảnh báo mới</div>`;
+  return head + (fresh.length ? "" : `<div class="muted">Lần kiểm tra gần nhất không có cảnh báo mới – dưới đây là cảnh báo 7 ngày qua</div>`) +
+    rows.map(x => `<div class="flagRow"><span class="flagDot" style="background:${x.level === "red" ? COLORS.flag_red : COLORS.flag_orange}"></span>
+    <div><b>${esc(x.signal_name)}</b>${x.strong ? ` <span class="tag" style="background:#e64980;color:#fff">MẠNH</span>` : ""} <span class="muted">${esc(x.time)}</span><br>
+    <span class="clk" onclick="focusNode('${x.wallet}')">${esc((INFO[x.wallet] && INFO[x.wallet].label) || short(x.wallet))}</span> <span class="muted">${short(x.wallet)}</span>
+    ${x.mint ? `<br>token <a href="https://solscan.io/token/${x.mint}" target="_blank">${short(x.mint)}</a>` : ""}${x.sol !== "" ? ` · ${fmt(x.sol, 2)} SOL` : ""}
+    <br><span class="muted">${esc(x.origin)}${x.note ? " · " + esc(x.note) : ""}</span> <a href="${x.solscan}" target="_blank">Solscan ↗</a></div></div>`).join("") +
+    (al.length > rows.length ? `<div class="muted">… xem đủ trong output/alerts.csv</div>` : "");
+}
+
+function flagsBlock(){
+  const f = Object.entries(DATA.flags || {}).sort((a,b) => ({red:0,orange:1,yellow:2}[a[1].level] - {red:0,orange:1,yellow:2}[b[1].level]));
+  if (!f.length) return `<h2>🚩 Ví có cờ</h2><div class="muted">Không có ví nào bị gắn cờ</div>`;
+  return `<h2>🚩 Ví có cờ (${f.length})</h2>` + f.map(([a, x]) => `<div class="flagRow"><span class="flagDot" style="background:${COLORS["flag_" + x.level]}"></span>
+    <div><span class="clk" onclick="focusNode('${a}')"><b>${esc((INFO[a] && INFO[a].label) || short(a))}</b></span> <span class="muted">${short(a)} · ${esc(DATA.meta.level_names[x.level])} · ${esc(x.date)}</span><br><span class="tag" style="background:#21262d;color:#c9d1d9">${x.source === "ghim tay" ? "📌 ghim tay" : "⚙ luật: " + esc((x.rule_names||[]).join(", "))}</span><br>${esc(x.reason)}</div></div>`).join("");
+}
+
+function renderInfo(){
+  const i = DATA.meta.seed_info || {}; if (!i.address) return;
+  const st = i.fully_scanned
+    ? `<div class="ok">✔ ĐÃ QUÉT HẾT trong giới hạn hiện tại${i.dropped_txt ? `<br><span class="muted" style="font-weight:normal">${esc(i.dropped_txt)}</span>` : ""}</div>`
+    : `<div class="notdone">⚠ CHƯA QUÉT HẾT – ${esc(i.why_incomplete)}${i.dropped_txt ? " · " + esc(i.dropped_txt) : ""}<br><span class="muted" style="font-weight:normal">Chạy lại (có thể tăng --max-nodes / --time-budget) để quét tiếp – dữ liệu đã nhớ không phải tải lại.</span></div>`;
+  const pf = i.prefilter || {};
+  document.getElementById("infoPanel").innerHTML = `
+    <div class="muted">Ví dev</div><div class="big">${esc(i.label)}</div>
+    <div class="addr" style="margin-top:6px">${esc(i.address)}</div>
+    <div class="links"><a href="${solscanA(i.address)}" target="_blank">Solscan ↗</a><a href="${gmgn(i.address)}" target="_blank">GMGN ↗</a><a href="../tong_hop.html">← Tổng hợp</a></div>
+    ${st}
+    <div class="row"><span>SOL vào ví dev</span><span>${fmt(i.sol_in, 2)}</span></div>
+    <div class="row"><span>SOL ra khỏi ví dev</span><span>${fmt(i.sol_out, 2)}</span></div>
+    <div class="row"><span>Số ví trên bản đồ</span><span>${i.n_wallets}</span></div>
+    <div class="row"><span>Cụm chia tiền</span><span>${i.n_splits}</span></div>
+    <div class="row"><span>Ví còn chờ quét</span><span>${fmt(i.queued || 0, 0)}</span></div>
+    ${i.merged_prev ? `<div class="row" title="Ví có trong bản đồ lần trước nhưng lượt này chưa quét tới (hết giờ/credit). Vẽ mờ hơn; bấm vào ví để xem."><span>🕘 Ví cũ giữ lại (chưa quét lại lượt này)</span><span>${fmt(i.merged_prev, 0)} ví (${fmt(i.prev_pct || 0, 1)}%)</span></div>` : ""}
+    <div class="row"><span>Lịch sử ví dev đã quét</span><span>${i.history_pct === null || i.history_pct === undefined ? "?" : fmt(i.history_pct, 1) + "%"}</span></div>
+    <div class="row"><span>Chữ ký ví dev đã liệt kê</span><span>${fmt(i.n_sigs,0)}${i.listing_complete || i.history_complete ? " (tới giao dịch đầu tiên)" : " (chưa tới đầu)"}</span></div>
+    ${pf.fetched !== undefined ? `<div class="row"><span>Lọc trước (lần này)</span><span style="text-align:right">bỏ qua ${fmt(pf.skipped || 0,0)} giao dịch · tải chi tiết ${fmt(pf.fetched,0)} · tiết kiệm ~${fmt(pf.rpc_saved !== undefined ? pf.rpc_saved : Math.ceil((pf.skipped||0)/10),0)} lượt gọi RPC${pf.enh_sigs ? ` · ${pf.prefilter_api === "parsed_events" ? "Parsed Events" : "Enhanced"} ${fmt(pf.enh_sigs,0)} chữ ký mới ≈${fmt(pf.enh_credit||0,0)} credit` : " · lọc trước 0 credit (đã có gợi ý)"}${pf.direct ? ` · tải thẳng ${fmt(pf.direct,0)}` : ""}</span></div>` : ""}
+    ${i.resumed ? `<div class="row"><span>--resume</span><span>dựng lại ${i.resumed} ví từ bộ nhớ</span></div>` : ""}
+    <div class="row"><span>Thời gian chạy</span><span>${fmt(i.elapsed_s, 0)} s</span></div>
+    <div class="muted" style="margin-top:8px">SOL vào/ra = tổng chuyển SOL ví-ví đã tải chi tiết (không tính swap).</div>`;
+}
+
+function overview(){
+  const leg = [["seed","Ví dev (gốc)"],["cex","Ví sàn CEX (dừng)"],["stop","Ví dừng (nhãn riêng)"],["d1","Tầng 1"],["d2","Tầng 2"],["d3","Tầng 3"],["d4","Tầng 4+"]]
+    .map(([k,t]) => `<div><span class="dot" style="background:${COLORS[k]}"></span>${t}</div>`).join("") +
+    `<div><span class="dot" style="background:${COLORS.hub}"></span>⛔ HUB – soi tay (dừng)</div>` +
+    `<div><span class="dot" style="background:${COLORS.stop}"></span>DỊCH VỤ (nghi) – > ${esc(String((DATA.meta.params||{}).service || "5000 tx/ngày"))} (dừng)</div>` +
+    `<div><span class="dot" style="background:#222;border:3px solid ${COLORS.shared}"></span>Viền trắng ★ = ví nối với ≥2 ví dev</div>` +
+    `<div><span class="dot" style="background:#222;border:3px dashed ${COLORS.split}"></span>Viền cam nét đứt ✂ = CHIA TIỀN (≥5 ví trong 10 phút)</div>` +
+    `<div><span class="dot" style="background:#222;border:3px dashed #e64980"></span>Viền hồng nét đứt = ví có cảnh báo 7 ngày qua · 🔔 Ví mới = tự thêm từ cảnh báo</div>` +
+    `<div><span class="dot" style="background:#222;border:3px solid ${COLORS.flag_red}"></span>Viền đỏ / cam / vàng đậm = ví có cờ (flags.csv)</div>`;
+  let hits = DATA.seeds.map(s => {
+    const h = DATA.cex_hits[s.address] || [];
+    const list = h.length ? h.slice(0, 12).map(x => `<div>🏦 <b>${esc(x.label || x.exchange)}</b> · tầng ${x.hop} · ${x.counterparty ? (x.withdraw_sol ? `rút ${fmt(x.withdraw_sol)} SOL → <span class="clk" onclick="focusNode('${x.counterparty}')">${short(x.counterparty)}</span>` : `nạp ${fmt(x.deposit_sol)} SOL ← <span class="clk" onclick="focusNode('${x.counterparty}')">${short(x.counterparty)}</span>`) : `${esc(x.kind)} · ${fmt(x.withdraw_sol + x.deposit_sol)} SOL`}${x.via_deposit_suspect ? ' <span class="muted">(qua ví NẠP SÀN nghi)</span>' : ''}${x.via_service ? ' <span class="muted">(qua ví DỊCH VỤ nghi – liên kết yếu)</span>' : ''}${x.from_prev ? ' <span class="muted">(bản đồ cũ)</span>' : ''} <span class="clk" onclick="focusNode('${x.address}')">[xem]</span></div>`).join("") + (h.length > 12 ? `<div class="muted">… và ${h.length - 12} lệnh khác</div>` : "") : `<div class="muted">Chưa gặp ví sàn trong giới hạn hiện tại</div>`;
+    return `<div style="margin:8px 0"><span class="clk" onclick="focusNode('${s.address}')"><b>${esc(s.label)}</b></span><br>${list}</div>`;
+  }).join("");
+  let shared = DATA.shared.length ? DATA.shared.map(a => {
+    const n = INFO[a];
+    return `<div>★ <span class="clk" onclick="focusNode('${a}')">${esc(n.label || short(a))}</span> <span class="muted">→ ${n.seeds.map(seedLabel).map(esc).join(", ")}</span></div>`;
+  }).join("") : `<div class="muted">Không có ví chung giữa các ví dev</div>`;
+  const warn = (DATA.meta.errors && DATA.meta.errors.length) ? `<div class="warn">Có ${DATA.meta.errors.length} lỗi RPC trong lần chạy này (dữ liệu có thể thiếu). Chạy lại để thử tiếp.</div>` : "";
+  document.getElementById("side").innerHTML = `
+    ${alertsBlock()}
+    ${flagsBlock()}
+    <h2 style="margin-top:14px">Tổng quan</h2>${warn}
+    <div class="muted">Bấm vào bong bóng để xem chi tiết ví · bấm vào cạnh để xem giao dịch. Kích thước bong bóng ∝ tổng SOL vào+ra.</div>
+    ${MODE === "merge" ? `<div class="muted" style="margin-top:6px">Bản tổng hợp: chỉ gồm ví dev, ví chung và ví sàn. Cạnh = tóm tắt "tầng · SOL" trong bản đồ của từng ví dev; bấm "chi tiết ↗" ở bảng trái để xem đường đi đầy đủ.</div>` : `
+    <h2 style="margin-top:14px">Độ sâu & lý do dừng</h2>
+    <div class="muted">${Object.entries(DATA.meta.depth_stats.nodes_per_depth).map(([k,v]) => `Tầng ${k}: ${v} ví`).join(" · ")} · sâu nhất: tầng ${DATA.meta.depth_stats.max_depth_reached}</div>
+    ${Object.entries(DATA.meta.depth_stats.stop_reasons).map(([k,v]) => `<div class="row"><span>${esc(DATA.meta.stop_texts[k]||k)}</span><span>${v}</span></div>`).join("")}`}
+    <h2 style="margin-top:14px">Chú thích</h2><div class="legend">${leg}</div>
+    <h2 style="margin-top:14px">Ví sàn gặp được theo từng ví dev</h2>${hits}
+    <h2 style="margin-top:14px">Ví chung (shared funder / cluster)</h2>${shared}
+    <details><summary>Tham số lần chạy</summary><pre class="muted" style="white-space:pre-wrap">${esc(JSON.stringify(DATA.meta.params, null, 1))}</pre></details>`;
+}
+
+function edgeRows(list, dirWord){
+  if (!list.length) return `<div class="muted">Không có</div>`;
+  return `<table><tr><th>${dirWord}</th><th>SOL</th><th>Tx</th></tr>` + list.map(e => {
+    const other = dirWord === "Từ" ? e.from : e.to;
+    const o = INFO[other];
+    const txl = e.txs.slice(0,3).map((t,i) => `<a href="${solscanTx(t.sig)}" target="_blank">#${i+1}</a>`).join(" ");
+    return `<tr><td><span class="clk" onclick="focusNode('${other}')">${esc(o && o.label ? o.label : short(other))}</span></td><td>${fmt(e.sol_eq)}</td><td>${txl}</td></tr>`;
+  }).join("") + `</table>`;
+}
+
+function showNode(id){
+  const n = INFO[id]; if (!n) return;
+  const ins = DATA.edges.filter(e => e.to === id).sort((a,b)=>b.sol_eq-a.sol_eq);
+  const outs = DATA.edges.filter(e => e.from === id).sort((a,b)=>b.sol_eq-a.sol_eq);
+  const typeTxt = n.stop_reason==="hub" ? "HUB – soi tay (dừng)" : n.stop_reason==="service" ? "Dịch vụ đã biết – dừng" : {seed:"Ví dev (gốc)", cex:"Ví sàn CEX – dừng truy vết", stop:"Ví dừng (nhãn riêng)", wallet:"Ví trung gian"}[n.type];
+  const paths = n.paths.map(p => `<div class="muted">${p.map(a => `<span class="clk" onclick="focusNode('${a}')">${esc(INFO[a]&&INFO[a].label?INFO[a].label:short(a))}</span>`).join(" → ")}</div>`).join("");
+  document.getElementById("side").innerHTML = `
+    <div><span class="clk" onclick="overview()">← Tổng quan</span></div>
+    <h2>${esc(n.label || short(id))} ${n.shared ? "★" : ""}</h2>
+    <span class="tag" style="background:${n.vis.color.background};color:#000">${typeTxt}</span>
+    ${n.exchange ? `<span class="tag" style="background:${COLORS.cex};color:#000">🏦 ${esc(n.exchange)}</span>` : ""}
+    ${n.from_prev ? `<span class="tag" style="background:#555;color:#fff" title="Giữ lại từ bản đồ lần trước – số liệu có thể đã cũ">🕘 VÍ CŨ – chưa quét lại lượt này${n.prev_age > 1 ? ` (${n.prev_age} lần chạy)` : ""}</span>` : ""}
+    ${alertList(n)}
+    ${n.flag ? `<div class="warn" style="border-color:${COLORS["flag_" + n.flag.level]}">🚩 Cờ ${esc(DATA.meta.level_names[n.flag.level])} – ${n.flag.source === "ghim tay" ? "📌 ghim tay" : "⚙ luật: " + esc((n.flag.rule_names||[]).join(", "))}<br>${esc(n.flag.reason)}</div>` : ""}
+    ${(n.splits||[]).map(c => `<div class="warn" style="border-color:${COLORS.split}">✂ CHIA TIỀN: ${c.n} ví · ${fmt(c.sol,2)} SOL · ${tstr(c.start)} → ${tstr(c.end)}</div>`).join("")}
+    <div class="addr" style="margin-top:8px">${id}</div>
+    <div class="links">
+      <a href="${solscanA(id)}" target="_blank">Solscan ↗</a>
+      <a href="${gmgn(id)}" target="_blank">GMGN ↗</a>
+      <a href="#" onclick="navigator.clipboard.writeText('${id}');this.textContent='Đã copy';return false;">Copy</a>
+    </div>
+    <div style="margin-top:10px">
+      <div class="row"><span>Tầng (từ ví dev)</span><span>${n.type==="seed"?0:n.depth}</span></div>
+      <div class="row"><span>Tổng nhận (trong bản đồ)</span><span>${fmt(n.vol_in)} SOL</span></div>
+      <div class="row"><span>Tổng gửi (trong bản đồ)</span><span>${fmt(n.vol_out)} SOL</span></div>
+      <div class="row"><span>Liên quan ví dev</span><span style="text-align:right">${n.seeds.map(seedLabel).map(esc).join("<br>")}</span></div>
+      ${n.stop_text ? `<div class="row"><span>Lý do dừng</span><span style="text-align:right">${esc(n.stop_text)}${n.note ? " ("+esc(n.note)+")" : ""}</span></div>` : (n.type!=="seed" ? `<div class="row"><span>Trạng thái</span><span>Đã truy vết tiếp</span></div>` : "")}
+      ${n.source ? `<div class="row"><span>Nguồn nhãn</span><span style="text-align:right">${esc(n.source)}</span></div>` : ""}
+      ${n.per_seed ? Object.entries(n.per_seed).map(([s, v]) => `<div class="row"><span>${esc(seedLabel(s))}</span><span>tầng ${v.depth} · ${fmt(v.sol,2)} SOL</span></div>`).join("") : ""}
+      ${n.truncated ? `<div class="warn">Ví này có nhiều đối tác hơn giới hạn --top, chỉ hiện các đối tác lớn nhất.</div>` : ""}
+    </div>
+    ${paths ? `<h2 style="margin-top:12px">Đường đi</h2>${paths}` : ""}
+    <h2 style="margin-top:12px">Tiền vào (${ins.length})</h2>${edgeRows(ins, "Từ")}
+    <h2 style="margin-top:12px">Tiền ra (${outs.length})</h2>${edgeRows(outs, "Tới")}`;
+}
+
+function showEdge(id){
+  const e = EINFO[id]; if (!e) return;
+  const rows = e.txs.map(t => `<tr><td><a href="${solscanTx(t.sig)}" target="_blank">${t.sig.slice(0,10)}…</a></td><td>${fmt(t.amount)} ${t.asset}</td><td>${tstr(t.time)}</td></tr>`).join("");
+  document.getElementById("side").innerHTML = `
+    <div><span class="clk" onclick="overview()">← Tổng quan</span></div>
+    <h2>Dòng tiền</h2>
+    <div class="row"><span>Từ</span><span class="clk" onclick="focusNode('${e.from}')">${esc(INFO[e.from].label || short(e.from))}</span></div>
+    <div class="row"><span>Tới</span><span class="clk" onclick="focusNode('${e.to}')">${esc(INFO[e.to].label || short(e.to))}</span></div>
+    <div class="row"><span>SOL</span><span>${fmt(e.sol)}</span></div>
+    ${e.usd ? `<div class="row"><span>USDC/USDT</span><span>${fmt(e.usd,2)}</span></div>` : ""}
+    <div class="row"><span>Số lệnh chuyển</span><span>${e.count}</span></div>
+    <div class="row"><span>Lần đầu</span><span>${tstr(e.first_time)}</span></div>
+    <div class="row"><span>Lần cuối</span><span>${tstr(e.last_time)}</span></div>
+    ${e.summary ? `<div class="muted" style="margin-top:8px">Cạnh tóm tắt của bản tổng hợp – mở file chi tiết của ví dev để xem từng giao dịch.</div>` : ""}
+    <h2 style="margin-top:12px">Giao dịch lớn nhất</h2>
+    <table><tr><th>Tx (Solscan)</th><th>Số lượng</th><th>Thời gian</th></tr>${rows}</table>`;
+}
+
+function focusNode(id){
+  if (CHAIN_OF[id]) { const c = CHAIN_OF[id]; network.selectNodes([c]); network.focus(c, {scale:1.2, animation:{duration:500}}); showChain(c); return; }
+  if (!nodes.get(id)) return;
+  network.selectNodes([id]);
+  network.focus(id, {scale:1.2, animation:{duration:500}});
+  showNode(id);
+}
+window.focusNode = focusNode; window.overview = overview;
+
+network.on("click", p => {
+  if (p.nodes.length && CHAINS[p.nodes[0]]) showChain(p.nodes[0]);
+  else if (p.nodes.length) showNode(p.nodes[0]);
+  else if (p.edges.length) showEdge(p.edges[0]);
+  else overview();
+});
+
+document.getElementById("search").addEventListener("keydown", ev => {
+  if (ev.key !== "Enter") return;
+  const q = ev.target.value.trim().toLowerCase(); if (!q) return;
+  const hit = DATA.nodes.find(n => n.id.toLowerCase() === q) || DATA.nodes.find(n => n.id.toLowerCase().includes(q) || (n.label||"").toLowerCase().includes(q));
+  if (hit) focusNode(hit.id); else alert("Không tìm thấy: " + q);
+});
+document.getElementById("btnFit").onclick = () => network.fit({animation:true});
+document.getElementById("btnPhys").onclick = ev => { physicsOn=!physicsOn; network.setOptions({physics:{enabled:physicsOn}}); ev.target.textContent = physicsOn ? "Tạm dừng chuyển động" : "Bật chuyển động"; };
+document.getElementById("chkLabels").onchange = ev => edges.update(DATA.edges.map(e => ({id:e.id, label: ev.target.checked ? e.vis.label : ""})));
+// Ô "Chỉ xem" gộp với bảng ví dev: chọn 1 ví = chỉ hiện ví đó; chọn "tất cả" = hiện lại tất cả
+sf.onchange = () => {
+  const s = sf.value;
+  if (s) soloSeed(s);
+  else { hiddenSeeds.clear(); applyVisibility(); }
+};
+// ---- Nhấp nháy nhẹ cho ví có cảnh báo MẠNH: 1 timer, chỉ cập nhật vài ví đang hiện, có thể tắt ----
+const LS_BLINK = "devtracer_blink_v1";
+let blinkOn = true;
+try { blinkOn = localStorage.getItem(LS_BLINK) !== "0"; } catch (e) {}
+const STRONG_IDS = DATA.nodes.filter(n => n.alert_strong).map(n => n.id);
+const BASE_SIZE = Object.fromEntries(DATA.nodes.filter(n => n.alert_strong).map(n => [n.id, n.vis.size || 16]));
+let blinkPhase = false, blinkTimer = null;
+function blinkTick(){
+  blinkPhase = !blinkPhase;
+  const ups = STRONG_IDS.filter(id => { const x = nodes.get(id); return x && !x.hidden; })
+    .map(id => ({id, borderWidth: blinkPhase ? 10 : 6, size: BASE_SIZE[id] * (blinkPhase ? 1.12 : 1),
+                 color: Object.assign({}, INFO[id].vis.color, {border: blinkPhase ? "#ff5c7a" : "#b00020"})}));
+  if (ups.length) nodes.update(ups);
+}
+window.setBlink = v => {
+  blinkOn = !!v; try { localStorage.setItem(LS_BLINK, blinkOn ? "1" : "0"); } catch (e) {}
+  document.getElementById("chkBlink").checked = blinkOn;
+  if (blinkTimer) { clearInterval(blinkTimer); blinkTimer = null; }
+  if (blinkOn && STRONG_IDS.length) blinkTimer = setInterval(blinkTick, 900);
+  else { blinkPhase = true; blinkTick(); }  // tắt -> về trạng thái tĩnh
+};
+window.blinkState = () => ({on: blinkOn, timer: !!blinkTimer, n: STRONG_IDS.length});
+document.getElementById("chkBlink").onchange = ev => window.setBlink(ev.target.checked);
+window.setBlink(blinkOn);
+
+function alertList(n){
+  const al = n.alerts || []; if (!al.length) return "";
+  return `<div class="warn" style="border-color:${n.alert_strong ? "#b00020" : "#e64980"}" id="alertList"><b>🔔 ${al.length} cảnh báo${n.alert_strong ? " · có MẠNH" : ""}</b>` +
+    al.map(x => `<div class="flagRow" style="margin-top:6px"><span class="flagDot" style="background:${x.level === "red" ? COLORS.flag_red : COLORS.flag_orange}"></span><div>
+      <b>${esc(x.signal_name)}</b>${x.strong ? ` <span class="tag" style="background:#b00020;color:#fff">MẠNH</span>` : ""}<br>
+      <div style="color:#e6edf3;font-size:12px;margin-top:2px">🕒 ${esc(x.time)} (UTC+7)${x.sol !== "" && x.sol !== undefined ? ` · ${fmt(x.sol, 4)} SOL` : ""}</div>
+      ${x.mint ? `<div style="margin-top:2px">token <code style="font-size:11px">${short(x.mint)}</code> <a href="https://solscan.io/token/${x.mint}" target="_blank">Solscan ↗</a> <a href="https://gmgn.ai/sol/token/${x.mint}" target="_blank">GMGN ↗</a></div>` : ""}
+      ${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ""}
+      ${x.sig ? `<br><a href="${solscanTx(x.sig)}" target="_blank">Giao dịch trên Solscan ↗</a>` : ""}</div></div>`).join("") + `</div>`;
+}
+window.alertList = alertList;
+
+document.getElementById("chkCex").checked = showCex;
+document.getElementById("chkCex").onchange = ev => window.setShowCex(ev.target.checked);
+document.getElementById("chkBehind").checked = showBehind;
+document.getElementById("nBehind").textContent = BEHIND_IDS.size;
+document.getElementById("chkBehind").onchange = ev => window.setShowBehind(ev.target.checked);
+buildSeedList();
+renderInfo();
+overview();
+applyVisibility(false);
+network.once("stabilizationIterationsDone", () => {
+  const visible = new Set(SEED_IDS.filter(a => !hiddenSeeds.has(a)));
+  const {vn} = computeVisibility(visible);
+  if (vn.size) network.fit({nodes:[...vn]});
+});
+</script>
+</body>
+</html>

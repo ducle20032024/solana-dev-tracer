@@ -1,0 +1,28 @@
+# --- secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- your own lists & labels (created from *.example on first run) ---
+dev_wallets.json
+flags.csv
+watch.txt
+flag_rules.json
+data/custom_labels.json
+
+# --- scan results, cache, logs ---
+output/
+logs/
+data/cache.db*
+data/*.bak*
+*.zip
+
+# --- Python / tooling ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/

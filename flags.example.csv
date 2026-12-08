@@ -1,0 +1,4 @@
+address,level,reason,date
+# Chỉ dùng để GHIM TAY / GHI ĐÈ cờ (luôn thắng luật). level = red | orange | yellow | ignore (ignore = tắt mọi cờ của ví).
+# Ví dụ (bỏ dấu # để dùng):
+# FakeExampleWa11etAddressXXXXXXXXXXXXXXXXXXX,red,Tôi tự xác minh: dev rút tiền,2026-01-01

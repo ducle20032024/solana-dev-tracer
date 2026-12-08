@@ -1,0 +1,7 @@
+{
+  "_huong_dan": "Thêm nhãn riêng của bạn ở đây. type = 'cex' (ví sàn: gắn nhãn và DỪNG), 'stop' (dừng không đi tiếp, vd ví bridge/OTC), 'ignore' (bỏ qua hoàn toàn, vd ví phí bot/pool), 'wallet' (chỉ đặt tên, vẫn truy vết tiếp). Với type='cex' nên điền exchange. Xoá các mục ví dụ bắt đầu bằng _ nếu muốn.",
+  "labels": {
+    "_VD_DiaChiViSan_ThayBangDiaChiThat": {"label": "Binance deposit của tôi", "type": "cex", "exchange": "Binance"},
+    "_VD_DiaChiBoQua": {"label": "Ví phí bot", "type": "ignore"}
+  }
+}

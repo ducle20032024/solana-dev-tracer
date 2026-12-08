@@ -1,0 +1,6 @@
+# Danh sách ví cần theo dõi sát: mỗi dòng 1 địa chỉ (có thể thêm ghi chú sau dấu #).
+# Ví trong file này được cập nhật lại sau --resync-hours-watch giờ (mặc định 1h) mỗi khi bạn chạy tool.
+# Ví có cờ ĐỎ trong flags.csv tự động được thêm vào danh sách theo dõi (không cần ghi ở đây).
+
+# ===== TỰ ĐỘNG: ví cờ ĐỎ hiện tại (tool ghi lại mỗi lần chạy – đừng sửa trong khối này) =====
+# ===== HẾT KHỐI TỰ ĐỘNG =====

@@ -1,0 +1,122 @@
+[English](README.md) | [Tiếng Việt](README.vi.md)
+
+# solana-dev-tracer
+
+Trace where a Solana token developer's funds come from and where they go, then draw the result as an offline interactive bubble map.
+
+[![tests](https://github.com/ducle20032024/solana-dev-tracer/actions/workflows/tests.yml/badge.svg)](https://github.com/ducle20032024/solana-dev-tracer/actions/workflows/tests.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+[![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+![Example bubble map built from synthetic data](docs/sample-map.png)
+
+*Example data: every address in the image is synthetic, not a real wallet. Open [`docs/sample-map.html`](docs/sample-map.html) in a browser, or rebuild it with `python tools/make_sample_map.py`.*
+
+> Read-only research tool. It only reads public blockchain data. It never signs or sends a transaction and never asks for a private key or seed phrase. **Not financial advice.**
+
+## Why / What it does
+
+Meme-coin rugs are rarely one wallet. A developer is often funded, splits SOL across fresh wallets, launches, then moves funds through a few hops to an exchange. On a block explorer that history is hundreds of rows. This tool follows the money and puts the links on one map.
+
+- **Multi-hop tracing, both directions.** Follows SOL, WSOL, USDC and USDT upstream (who funded the developer) and downstream (where the money went). A branch stops at a known exchange, a known service, a busy hub wallet, or a safety cap.
+- **Flags and shared wallets.** Rule-based flags (red / orange / yellow) mark splits to many fresh wallets, cash-outs toward an exchange, dormant wallets that wake up, large recent transfers, and wallets reached from two or more developers you list. You can pin or override any flag by hand.
+- **New-coin alerts.** Detects when a listed developer, or a wallet in its cluster, creates a new token (pump.fun and other launchpads) and writes the event to `alerts.csv`.
+- **Offline bubble map and home page.** One HTML map per developer, a merged overview, and `output/index.html` with alerts, run-to-run diffs and wallet search. Maps use [vis-network](https://visjs.github.io/vis-network/) and run without a network connection.
+- **Incremental and credit-aware.** A local SQLite cache means later runs only fetch new transactions. A credit budget helps protect a free-tier Helius key. Windows users can double-click `run.bat`; Linux and macOS can use `run.sh`.
+
+## Quick start
+
+You need **Python 3.10 or newer**. A Helius API key is recommended ([dashboard.helius.dev](https://dashboard.helius.dev), free tier is enough to try). Without a key the tool falls back to the public Solana RPC, which is very slow and only good for a short test.
+
+**Windows** (Command Prompt):
+
+```bat
+git clone https://github.com/ducle20032024/solana-dev-tracer.git
+cd solana-dev-tracer
+copy .env.example .env
+notepad .env
+run.bat
+```
+
+In `.env`, set `HELIUS_API_KEY=` (or `RPC_URL=`). Then `run.bat` creates `.venv`, installs dependencies, and opens a menu.
+
+**Linux / macOS:**
+
+```bash
+git clone https://github.com/ducle20032024/solana-dev-tracer.git
+cd solana-dev-tracer
+cp .env.example .env   # then set HELIUS_API_KEY=
+chmod +x run.sh && ./run.sh
+```
+
+`run.sh` creates `.venv` if needed and copies `.env.example` to `.env` when `.env` is missing. Never commit `.env`.
+
+On the first run, `dev_wallets.json` and a few other files are created from `*.example` templates. Put the developer wallets you want to trace in `dev_wallets.json`. The example file only contains synthetic placeholders.
+
+```json
+{
+  "<developer wallet address>": {"label": "Dev of token XYZ", "depth": 0}
+}
+```
+
+Useful commands (or pass the same flags to `run.bat` / `run.sh`):
+
+| Command | Effect |
+|---|---|
+| `python trace.py --open` | Trace every listed developer and open the overview |
+| `python trace.py --wallet <addr>` | Trace only this developer |
+| `python trace.py --holders <mint> --hours 72` | Holder scan for one token |
+| `python trace.py --offline` | Redraw from the local cache, no network |
+| `python trace.py --help` | Every option |
+
+The on-screen interface and the full guide ([`docs/HUONG_DAN_CHI_TIET.md`](docs/HUONG_DAN_CHI_TIET.md)) are in Vietnamese.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Dev wallets you list] --> B[Read-only RPC]
+  B --> C["Trace SOL, WSOL, USDC, USDT both ways"]
+  C --> D{"Stop at exchange, known service, busy hub, or cap"}
+  D --> E["Flags, shared wallets, new-coin alerts"]
+  E --> F[Offline HTML bubble map]
+```
+
+Results go to `output/` (git-ignored): `index.html`, `tong_hop.html`, `vi_chung.csv`, `alerts.csv`, per-developer map folders, and holder-scan reports.
+
+## Built with Grok
+
+This project **does not call** the xAI or Grok API. It was designed and built with Grok-powered AI coding agents. The author is not a programmer: they wrote the specifications, ran the tool, and reported problems; the agents wrote, reviewed, and tested the code. The result is plain Python you can read and run locally.
+
+Third-party: `vendor/vis-network.min.js` is [vis-network](https://github.com/visjs/vis-network), dual-licensed under Apache-2.0 and MIT.
+
+## Safety and privacy
+
+- **Research only, not financial advice.** Nothing this tool produces is a recommendation to buy or sell any token. "Shared funder", "split" and "exchange deposit" are behaviour patterns, not proof. Two developers can share a funder by coincidence (for example a popular bot or a bridge). Always check a flag on an explorer before you act on it.
+- Keys stay in `.env` (already git-ignored). `.env.example` has placeholders only. Never commit `.env` or a private wallet list (`dev_wallets.json` is git-ignored and filled in from an example on first run).
+- Sample maps, fixtures and example wallet files in this repository are de-identified or synthetic. They are not real user wallets or real coin names.
+- The tool only reads public chain data through your RPC (Helius, another RPC you set, or the public Solana endpoints). It does not sign transactions and does not ask for a private key.
+- Exchange and service lists only cover wallets with a public source. Unknown deposit addresses look like ordinary wallets. Coverage also depends on your RPC plan: on a free tier, very busy wallets may be sampled, and the map is marked **CHƯA QUÉT HẾT** (not fully scanned) when a cap is hit. Only Solana is supported, and only SOL, WSOL, USDC and USDT transfers are followed.
+
+## Tests and CI
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+All RPC calls are mocked: tests run offline and do not need an API key. On this tree the suite reports **546 passed, 4 skipped**. The four skipped tests need Playwright for optional HTML-map checks; GitHub Actions does not install Playwright, so they skip in CI too.
+
+CI is [`.github/workflows/tests.yml`](.github/workflows/tests.yml): `ruff check --select E9,F .` and `pytest -q` on Python **3.10** and **3.12**.
+
+## Roadmap
+
+There is no separate public roadmap file. Sensible next steps, with no promise of dates:
+
+- Keep traces, flags and maps current as launchpads and RPC APIs change.
+- Optional English UI (the menus and detailed guide are Vietnamese today).
+- Optional Windows runner in CI (CI today is Ubuntu only).
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 ducle20032024. Use at your own risk.

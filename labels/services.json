@@ -1,0 +1,46 @@
+{
+  "_ghi_chu": "Ví dịch vụ đã biết (bot giao dịch, bridge, airdrop...). Gặp ví trong danh sách này: gắn nhãn, DỪNG nhánh ngay (không coi là ví cá nhân). CHỈ thêm địa chỉ có nguồn công khai kiểm chứng được, ghi rõ 'source' – hoặc ví tool tự phát hiện, ghi 'note': 'tự phát hiện, cần xác minh'. Ví sàn CEX để ở data/cex_wallets.json.",
+  "_cap_nhat": "2026-10-10",
+  "wallets": {
+    "9yMwSPk9mrXSN7yDHUuZurAh1sjbJsfpUqjZ7SvVtdco": {
+      "label": "Trojan Bot – ví thu phí (Telegram bot)",
+      "kind": "bot",
+      "source": "DefiLlama dimension-adapters fees/primordium.ts (TROJAN_BOT_FEE_WALLET) https://github.com/DefiLlama/dimension-adapters/blob/master/fees/primordium.ts"
+    },
+    "92Med3qeK7duC5iiYsHX38H2f2twJfRsSx93oNrza2VH": {
+      "label": "Trojan Terminal – ví thu phí",
+      "kind": "bot",
+      "source": "DefiLlama dimension-adapters fees/primordium.ts (TROJAN_TERMINAL_FEE_WALLETS)"
+    },
+    "2jwHNxavSoMZMEDbT1eV9PcPt5dDcayCqM6MkgaPpmWQ": {
+      "label": "Trojan Terminal – ví thu phí",
+      "kind": "bot",
+      "source": "DefiLlama dimension-adapters fees/primordium.ts (TROJAN_TERMINAL_FEE_WALLETS)"
+    },
+    "65gDv7pZQCZELsNpNYSFEBtNFpWZAbxmRFB6BGMqFkHH": {
+      "label": "Trojan Terminal – ví thu phí",
+      "kind": "bot",
+      "source": "DefiLlama dimension-adapters fees/primordium.ts (TROJAN_TERMINAL_FEE_WALLETS)"
+    },
+    "BWgb8wR1FEGiu1jCDSKuHKf752W27b4iN6SvoNCiK4qp": {
+      "label": "Trojan Terminal – ví thu phí",
+      "kind": "bot",
+      "source": "DefiLlama dimension-adapters fees/primordium.ts (TROJAN_TERMINAL_FEE_WALLETS)"
+    },
+    "8jgg7moFJkHyTtAv9M6RBSPMp2oXeXhuiUMKW8YbYCWn": {
+      "label": "Trojan Terminal – ví thu phí",
+      "kind": "bot",
+      "source": "DefiLlama dimension-adapters fees/primordium.ts (TROJAN_TERMINAL_FEE_WALLETS)"
+    },
+    "471pGmxjFGB65Q7nN28Kz8tKKwWUxSzTuDrvL3ZGUyig": {
+      "label": "DỊCH VỤ (nghi) – ví mẫu (EXAMPLE, synthetic)",
+      "kind": "suspect",
+      "note": "tự phát hiện, cần xác minh"
+    },
+    "8HyT9CyPwSEHugCv87HTK4JXzf8J18JRXiHxcfXbRf3U": {
+      "label": "DỊCH VỤ (nghi) – ví mẫu (EXAMPLE, synthetic)",
+      "kind": "suspect",
+      "note": "tự phát hiện, cần xác minh"
+    }
+  }
+}

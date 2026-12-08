@@ -1,0 +1,74 @@
+{
+ "_note": "synthetic data, not real wallets",
+ "_ghi_chu": "Ngưỡng cho các LUẬT gắn cờ (tính lại mỗi lần chạy). Sửa số rồi chạy lại (hoặc python trace.py --merge-only để chỉ tính lại cờ). Đặt \"enabled\": false để tắt một luật.",
+ "dev_out_gt_in": {
+  "enabled": true,
+  "level": "red",
+  "ratio": 5.0
+ },
+ "reactivated": {
+  "enabled": true,
+  "level": "red",
+  "idle_days": 30
+ },
+ "recent_big_from_dev": {
+  "enabled": true,
+  "level": "red",
+  "min_sol": 10.0,
+  "days": 7
+ },
+ "split": {
+  "enabled": true,
+  "level": "orange",
+  "min_wallets": 5,
+  "window_min": 10,
+  "min_sol": 0.05
+ },
+ "cex_deposit": {
+  "enabled": true,
+  "level": "orange",
+  "max_hops": 5
+ },
+ "shared": {
+  "enabled": true,
+  "level": "orange",
+  "min_devs": 2
+ },
+ "hub": {
+  "enabled": true,
+  "level": "yellow"
+ },
+ "not_fully_scanned": {
+  "enabled": true,
+  "level": "yellow"
+ },
+ "alerts": {
+  "_ghi_chu": "Cảnh báo dev ra coin mới (--alerts / run.bat lựa chọn 2). Mức: red | orange.",
+  "enabled": true,
+  "early_buy_min": 10,
+  "strong_min_wallets": 2,
+  "new_wallet_min_sol": 1.0,
+  "consolidation_min_wallets": 3,
+  "consolidation_window_min": 60,
+  "consolidation_min_sol": 0.1,
+  "split_then_buy_min_wallets": 2,
+  "first_check_hours": 24,
+  "first_check_max_sigs": 50,
+  "max_new_sigs_per_wallet": 300,
+  "mint_age_max_pages": 10,
+  "include_split_recipients": true,
+  "alerted_border_days": 7,
+  "levels": {
+   "token_create": "red",
+   "pool_create": "red",
+   "early_buy": "red",
+   "new_wallet": "orange",
+   "consolidation": "orange",
+   "reactivated": "red",
+   "split_then_buy": "red"
+  }
+ },
+ "map": {
+  "prev_keep_runs": 0
+ }
+}
