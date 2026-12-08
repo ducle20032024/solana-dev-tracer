@@ -54,6 +54,11 @@ def parse_args(argv=None):
                     help="v18: chạy lần lượt lựa chọn 1 -> 2 -> 3 (mỗi CA trong --holders) -> tạo lại + mở trang chủ."
                          " Bước lỗi / Ctrl+C trong 1 bước -> vẫn chạy bước sau")
     ap.add_argument("--hours", type=float, default=None, help="Cửa sổ gom/xả cho --holders (mặc định 72 giờ = 3 ngày)")
+    ap.add_argument("--grok-explain", dest="grok_explain", action="store_true", default=False,
+                    help="TUỲ CHỌN (mặc định TẮT): gửi bản tóm tắt gọn dữ liệu on-chain CÔNG KHAI sang xAI (api.x.ai) "
+                         "để Grok giải thích bản đồ bằng lời thường. Cần XAI_API_KEY; không gửi nhãn/file/khóa")
+    ap.add_argument("--grok-lang", dest="grok_lang", choices=("en", "vi"), default="vi",
+                    help="Ngôn ngữ giải thích của --grok-explain: vi (mặc định) hoặc en")
     ap.add_argument("--merge-only", action="store_true",
                     help="Không truy vết, chỉ gộp các output/<ví>/data.json -> tong_hop.html + vi_chung.csv")
     ap.add_argument("--max-depth", default="all",
@@ -389,6 +394,8 @@ def run_all(a, runner=None) -> int:
             common += [opt, str(v)]
     if a.offline:
         common.append("--offline")
+    if getattr(a, "grok_explain", False):
+        common += ["--grok-explain", "--grok-lang", getattr(a, "grok_lang", "vi")]
     hours = ["--hours", f"{a.hours:g}"] if a.hours else []
     # v19: thứ tự 1 (bản đồ) -> 3 (holder, cập nhật watch.txt) -> 2 (cảnh báo dùng watch.txt mới) -> trang chủ
     steps = [("1 · bản đồ", ["--resume", "--total-budget", f"{a.total_budget or 45:g}", "--menu-choice", "1"])]
@@ -1075,6 +1082,17 @@ def run_pack(a) -> int:
     return 0 if r["ok"] else 2
 
 
+def _grok_explain(a, payload, out_path) -> None:
+    """--grok-explain (mặc định tắt): lỗi gì cũng chỉ bỏ qua, không ảnh hưởng bản đồ đã lưu."""
+    if not getattr(a, "grok_explain", False):
+        return
+    try:
+        from tracer import grok_explain as ge
+        ge.explain_to_file(payload, out_path, getattr(a, "grok_lang", "vi"), ROOT / ".env")
+    except Exception as e:  # noqa: BLE001
+        print(f"    [Grok] bỏ qua giải thích: {type(e).__name__}")
+
+
 def _main(argv=None) -> int:
     safe_console()
     a = parse_args(argv)
@@ -1692,6 +1710,7 @@ def _main(argv=None) -> int:
                                  max_hop=int((rules.get("services") or {}).get("hub_review_max_hop", 0) or 0))
                 _print_seed_summary(payload, info)
                 print(f"    Bản đồ: {sd / html_name}")
+                _grok_explain(a, payload, sd / (Path(html_name).stem + f".grok-{a.grok_lang}.md"))
                 spent[s] = spent.get(s, 0) + time.time() - ts
                 by_seed[s] = (info, payload)
                 # đã lưu bản đồ + data.json của ví dev này -> cập nhật tiến độ trong run_log ngay
@@ -1734,6 +1753,7 @@ def _main(argv=None) -> int:
         write_html(payload, html, template)
         write_reports(payload, g, out_dir)
         print(f"Bản đồ chung: {html}")
+        _grok_explain(a, payload, out_dir / f"bubblemap.grok-{a.grok_lang}.md")
 
     if fetcher is not None:
         fetcher.close_prefetch()
