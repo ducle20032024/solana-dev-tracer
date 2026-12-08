@@ -8,9 +8,9 @@ Trace where a Solana token developer's funds come from and where they go, then d
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-![Example bubble map built from synthetic data](docs/sample-map.png)
+![Example bubble map built from synthetic data, with an English reading guide](docs/sample-map.en.png)
 
-*Example data: every address in the image is synthetic, not a real wallet. Open [`docs/sample-map.html`](docs/sample-map.html) in a browser, or rebuild it with `python tools/make_sample_map.py`.*
+*Example data: every address in the image is synthetic, not a real wallet. The map page itself has a Vietnamese interface. The English glossary under the screenshot is hand-written documentation added outside the app (rebuild with `python tools/make_sample_map_en.py`). It is not program output and not Grok output. The unmodified screenshot is [`docs/sample-map.png`](docs/sample-map.png). Open [`docs/sample-map.html`](docs/sample-map.html) in a browser, or rebuild it with `python tools/make_sample_map.py`.*
 
 > Read-only research tool. It only reads public blockchain data. It never signs or sends a transaction and never asks for a private key or seed phrase. **Not financial advice.**
 
