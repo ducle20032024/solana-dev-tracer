@@ -123,7 +123,7 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-Mọi lời gọi RPC đều được giả lập: test chạy không cần mạng và không cần khóa. Trên cây mã này, bộ test cho **585 passed, 4 skipped**. Bốn test bị bỏ qua cần Playwright để kiểm tra bản đồ HTML; GitHub Actions không cài Playwright nên chúng cũng bị bỏ qua trên CI.
+Mọi lời gọi RPC đều được giả lập: test chạy không cần mạng và không cần khóa. Trên cây mã này, bộ test cho **598 passed, 4 skipped**. Bốn test bị bỏ qua cần Playwright để kiểm tra bản đồ HTML; GitHub Actions không cài Playwright nên chúng cũng bị bỏ qua trên CI.
 
 CI nằm ở [`.github/workflows/tests.yml`](.github/workflows/tests.yml): chạy `ruff check --select E9,F .` và `pytest -q` trên Python **3.10** và **3.12**.
 

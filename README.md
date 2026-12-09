@@ -123,7 +123,7 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-All RPC calls are mocked: tests run offline and do not need an API key. On this tree the suite reports **585 passed, 4 skipped**. The four skipped tests need Playwright for optional HTML-map checks; GitHub Actions does not install Playwright, so they skip in CI too.
+All RPC calls are mocked: tests run offline and do not need an API key. On this tree the suite reports **598 passed, 4 skipped**. The four skipped tests need Playwright for optional HTML-map checks; GitHub Actions does not install Playwright, so they skip in CI too.
 
 CI is [`.github/workflows/tests.yml`](.github/workflows/tests.yml): `ruff check --select E9,F .` and `pytest -q` on Python **3.10** and **3.12**.
 

@@ -913,7 +913,8 @@ def group_sentence(name: str, s: dict, days: int, tag: str = "", gap_note: bool 
     ser = s.get("series") or []
     gap = s.get("series_gap_days") or 0
     gap_txt = f" (lần quét trước cách {gap:.0f} ngày – các % qua các lần quét là so sánh dài hạn, khác xu hướng {days} ngày)" if (gap_note and gap >= 7) else ""
-    hist = f"; qua {len(ser)} lần quét{gap_txt}: {' → '.join(_fmt_pct(x) for x in ser[-5:])}" if len(ser) > 1 else ""
+    n_scan = f"5 lần gần nhất trong tổng {len(ser)} lần quét" if len(ser) > 5 else f"qua {len(ser)} lần quét"   # chỉ in ser[-5:]
+    hist = f"; {n_scan}{gap_txt}: {' → '.join(_fmt_pct(x) for x in ser[-5:])}" if len(ser) > 1 else ""
     return f"{group_emoji(s)} {name} ({s['n']} ví{', ' + tag if tag else ''}) {how}, đang giữ {_fmt_pct(s['pct'])} nguồn cung{hist}."
 
 
@@ -933,12 +934,13 @@ def wallet_sentence(h: dict, res: dict) -> str:
         d = " / ".join(f"{v:+,.0f}" for v in f["days"])
         v = h.get("verdict", "")
         act = {"gom": "đã MUA thật", "xả": "đã BÁN thật", "giữ": "giữ gần như nguyên",
-               "nhận chuyển": "không mua, chỉ NHẬN CHUYỂN token từ ví khác (dồn ví)",
-               "chuyển đi": "không bán, chỉ CHUYỂN token sang ví khác (dồn ví)"}.get(v, "")
+               "nhận chuyển": "mua/bán ròng không đáng kể, có NHẬN CHUYỂN token từ ví khác (dồn ví)",
+               "chuyển đi": "mua/bán ròng không đáng kể, có CHUYỂN token sang ví khác (dồn ví)"}.get(v, "")
         if f.get("buy") or f.get("sell"):
             act += f" (mua {f['buy']:,.0f} / bán {f['sell']:,.0f} token trong {days} ngày; theo ngày: {d}"
-            if f.get("sol_spent") or f.get("sol_recv"):
-                act += f"; chi {f['sol_spent']:,.2f} SOL / thu {f['sol_recv']:,.2f} SOL"
+            sol_spent_s, sol_recv_s = f"{f.get('sol_spent', 0):,.2f}", f"{f.get('sol_recv', 0):,.2f}"
+            if (f.get("sol_spent") or f.get("sol_recv")) and not (sol_spent_s == "0.00" and sol_recv_s == "0.00"):
+                act += f"; chi {sol_spent_s} SOL / thu {sol_recv_s} SOL"
             if f.get("n_router"):
                 act += (f"; {f['n_router']} lệnh mua/bán qua bot/router (token đi thẳng từ/tới pool, ví không trả SOL"
                         + (f", ước tính ≈ {f['sol_est_spent'] + f['sol_est_recv']:,.1f} SOL theo giá pool" if f.get("sol_est_spent") or f.get("sol_est_recv") else "") + ")")
@@ -1099,8 +1101,8 @@ def summary_text(res: dict) -> str:
          "", "KẾT LUẬN NHANH:"]
     L += ["  " + x for x in conclusions(res)]
     L += ["  (Chỉ là dữ liệu on-chain để tham khảo – KHÔNG phải lời khuyên mua/bán.)", "",
-          "CÁCH ĐỌC: 🟢 gom = MUA thật nhiều hơn bán · 🔴 xả = BÁN thật nhiều hơn mua · ⚪ đứng yên · 🔵/🟠 dồn ví = chỉ nhận/chuyển"
-          " token giữa các ví (không mua/bán, không tính vào gom/xả). 'Gom dần' = mua ròng ở ít nhất 2 ngày."
+          "CÁCH ĐỌC: 🟢 gom = MUA thật nhiều hơn bán · 🔴 xả = BÁN thật nhiều hơn mua · ⚪ đứng yên · 🔵/🟠 dồn ví = nhận/chuyển"
+          " token giữa các ví khi mua/bán ròng không đáng kể (không tính vào gom/xả). 'Gom dần' = mua ròng ở ít nhất 2 ngày."
           " Liên kết mạnh = cách ví dev ≤ 2 bước, vừa = 3–4 bước, yếu = ≥ 5 bước (dễ trùng hợp, chỉ tham khảo).", "",
           f"Tổng cung {res['supply']:,.0f} · {res['n_owners']} ví đang giữ · xét {len(res['holders'])} ví · nguồn {res['source']}"
           + (f" · giá pool ≈ {m['pool_price']:,.2f} SOL / 1 triệu token" if m.get("pool_price") else "")]
